@@ -5,6 +5,7 @@ Mỗi lượt gửi yêu cầu cho agent (phần A, B, C) ghi một dòng; cột
 | Lượt | Phần | Commit trước khi giao | Chế độ | Tệp agent đổi | Kết quả npm test | Quyết định | Lý do và bằng chứng |
 |---|---|---|---|---|---|---|---|
 | 1 | A | `83f05af` | Tự nhận sửa file (AcceptEdits) | `src/filters.js` | tests 14, pass 7, fail 7 | Giữ | Diff chỉ thêm thân hàm `filterByStatus` ở `src/filters.js`; 4 test cũ và 3 test Phần A qua; kiểm tra thêm `filterByStatus(tasks, ' Done ')` trả về `['T3']`, không truyền/null/123 trả về mảng mới 6 phần tử, dữ liệu `done: 'false'` và `done: 1` được xếp vào `active` |
+| 2 | B | `5bdeb4b` | Tự nhận sửa file (AcceptEdits) | `src/report.js` | tests 14, pass 9, fail 5 | Giữ | Diff chỉ sửa `src/report.js`, dùng `todayLocal(now)` từ `./filters` theo giờ máy; 4 test cũ, 3 test Phần A và 2 test Phần B qua; kiểm tra thêm `00:30` ngày `08/12` ra `{ Nam: 2, Linh: 1, 'Chưa giao': 1 }`, dữ liệu `done: 'false'`/thiếu hạn/`assignee` rỗng hoặc toàn dấu cách xử lý đúng, `now` không hợp lệ ném lỗi `Thời điểm không hợp lệ` |
 
 ## Yêu cầu đã gửi
 
@@ -13,3 +14,7 @@ Chép nguyên văn từng yêu cầu đã gửi cho agent, mỗi lượt một m
 ### Lượt 1
 
 Triển khai Phần A `filterByStatus(tasks, status)` trong `src/filters.js`: lọc theo `'all'`, `'active'`, `'done'` (trim và không phân biệt hoa/thường, giá trị khác/null/số/không truyền lấy mọi việc không lỗi), chỉ coi `done === true` là đã xong, luôn trả mảng mới giữ thứ tự.
+
+### Lượt 2
+
+Triển khai Phần B `countOverdueByAssignee(tasks, now)` trong `src/report.js`: dùng đúng thời điểm `now` theo giờ máy (không lệch múi giờ), kiểm tra `now` hợp lệ (lỗi `Thời điểm không hợp lệ`), chỉ tính việc `done !== true` có `due` `YYYY-MM-DD` trước ngày hôm nay, trim `assignee` (trống/null/thiếu ghi `'Chưa giao'`), chỉ giữ người có ít nhất 1 việc quá hạn hoặc `{}`.
